@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الحوسبة السحابية | Cloud Architecture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-black: #030712;
+            --blue-neon: #38bdf8;
+            --blue-deep: #2563eb;
+            --glass-bg: rgba(15, 23, 42, 0.45);
+            --glass-border: rgba(56, 189, 248, 0.22);
+            --glass-hover: rgba(56, 189, 248, 0.55);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-main);
+            line-height: 1.75;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Glowing Blue Orbs for Glassmorphism Effect */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.45;
+        }
+
+        .orb-1 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, #1d4ed8, transparent 70%);
+            top: -120px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #0284c7, transparent 70%);
+            bottom: 10%;
+            left: -120px;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #38bdf8, transparent 70%);
+            top: 45%;
+            right: 25%;
+            opacity: 0.2;
+        }
+
+        /* Glass Navbar */
+        header {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 1200px;
+            background: rgba(3, 7, 18, 0.6);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            z-index: 1000;
+            padding: 0.9rem 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--blue-neon);
+        }
+
+        .live-pill {
+            background: rgba(37, 99, 235, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--blue-neon);
+            padding: 0.35rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--blue-neon);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--blue-neon);
+            animation: pulse 1.6s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.4; }
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 8rem 5% 4rem;
+        }
+
+        .hero-tag {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            color: var(--blue-neon);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+            font-weight: 900;
+            line-height: 1.25;
+            max-width: 850px;
+            margin-bottom: 1.3rem;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 680px;
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 0.9rem 2.2rem;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-glass-primary {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.85), rgba(14, 165, 233, 0.85));
+            color: #fff;
+            border: 1px solid rgba(125, 211, 252, 0.4);
+            box-shadow: 0 0 25px rgba(37, 99, 235, 0.45);
+        }
+
+        .btn-glass-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 35px rgba(56, 189, 248, 0.65);
+        }
+
+        .btn-glass-secondary {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-glass-secondary:hover {
+            border-color: var(--blue-neon);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        /* Sections */
+        section {
+            padding: 5.5rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.6rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Glass Cards Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 2.2rem;
+            transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--blue-neon), transparent);
+            opacity: 0;
+            transition: opacity 0.35s;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--glass-hover);
+            box-shadow: 0 15px 40px rgba(2, 132, 199, 0.2);
+        }
+
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--blue-neon);
+            padding: 0.3rem 0.9rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .glass-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .glass-card p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+            margin-bottom: 1.3rem;
+        }
+
+        .examples {
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 1rem;
+        }
+
+        /* Interactive Glass Panel */
+        .demo-panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.65), rgba(30, 58, 138, 0.25));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 26px;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo-panel h3 {
+            font-size: 1.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .terminal-box {
+            margin: 1.8rem auto 0;
+            max-width: 720px;
+            background: rgba(2, 6, 23, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 14px;
+            padding: 1.2rem;
+            font-family: monospace;
+            font-size: 0.95rem;
+            color: var(--blue-neon);
+            display: none;
+            text-align: left;
+            direction: ltr;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2.5rem 5%;
+            border-top: 1px solid rgba(56, 189, 248, 0.12);
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-top: 4rem;
+            background: rgba(3, 7, 18, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 768px) {
+            nav ul { display: none; }
+            header { width: 95%; padding: 0.8rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Glowing Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <header>
+        <div class="logo">☁️ <span>Cloud</span>Glass</div>
+        <nav>
+            <ul>
+                <li><a href="#models">النماذج السحابية</a></li>
+                <li><a href="#benefits">المميزات</a></li>
+                <li><a href="#demo">التجربة الحية</a></li>
+            </ul>
+        </nav>
+        <div class="live-pill">
+            <span class="pulse-dot"></span>
+            Vercel Live
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-tag">الحوسبة السحابية الحديثة • Cloud Computing</div>
+        <h1>بنية تقنية متطورة بقدرات <span>السحابة الرقمية</span></h1>
+        <p>اكتشف كيف تتيح الخدمات السحابية تشغيل المواقع، قواعد البيانات، والأنظمة العالمية بأعلى سرعة وأمان دون الحاجة لإدارة خوادم تقليدية.</p>
+        <div class="btn-group">
+            <a href="#models" class="btn btn-glass-primary">استعراض النماذج</a>
+            <a href="#demo" class="btn btn-glass-secondary">اختبار الاتصال السحابي</a>
+        </div>
+    </section>
+
+    <section id="models">
+        <div class="section-header">
+            <h2>النماذج الرئيسية للخدمات السحابية</h2>
+            <p>ثلاث طبقات أساسية تحدد طريقة استهلاك وإدارة الموارد عبر الإنترنت</p>
+        </div>
+        <div class="grid">
+            <div class="glass-card">
+                <span class="tag">IaaS</span>
+                <h3>البنية التحتية كخدمة</h3>
+                <p>توفير خوادم افتراضية، مساحات تخزين، وشبكات قابلة للتوسع مع تحكم كامل في نظام التشغيل والإعدادات.</p>
+                <div class="examples"><strong>أمثلة:</strong> AWS EC2 • DigitalOcean • Google Cloud</div>
+            </div>
+            <div class="glass-card">
+                <span class="tag">PaaS</span>
+                <h3>المنصة كخدمة</h3>
+                <p>بيئة جاهزة للمطورين لرفع الكود البرمجي وتشغيله فوراً مع أتمتة النشر التلقائي (CI/CD) وشهادات الأمان.</p>
+                <div class="examples"><strong>أمثلة:</strong> Vercel • Render • Netlify</div>
+            </div>
+            <div class="glass-card">
+                <span class="tag">SaaS</span>
+                <h3>البرمجيات كخدمة</h3>
+                <p>تطبيقات جاهزة بالكامل تعمل مباشرة عبر المتصفح دون الحاجة لأي تثبيت محلي أو صيانة للخوادم.</p>
+                <div class="examples"><strong>أمثلة:</strong> MEGA • Google Workspace • Canva</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="benefits">
+        <div class="section-header">
+            <h2>لماذا الحوسبة السحابية؟</h2>
+            <p>مزايا تقنية واقتصادية تجعلها الخيار الأول للمطورين والشركات</p>
+        </div>
+        <div class="grid">
+            <div class="glass-card">
+                <h3>⚡ نشر وتوسع فوري</h3>
+                <p>إطلاق التطبيقات خلال ثوانٍ مع قابلية زيادة الموارد تلقائياً عند ارتفاع عدد المستخدمين.</p>
+            </div>
+            <div class="glass-card">
+                <h3>🛡️ أمان وتشفير مدمج</h3>
+                <p>شهادات HTTPS مجانية، حماية ضد هجمات حجب الخدمة (DDoS)، ونسخ احتياطي مستمر.</p>
+            </div>
+            <div class="glass-card">
+                <h3>🌐 وصول عالمي (Edge CDN)</h3>
+                <p>توزيع ملفات موقعك على خوادم حول العالم لضمان أسرع استجابة لأي زائر من أي دولة.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="demo">
+        <div class="demo-panel">
+            <h3>🚀 محاكاة النشر السحابي المباشر (CI/CD)</h3>
+            <p style="color: var(--text-muted); max-width: 620px; margin: 0 auto 1.8rem;">
+                هذا الموقع مستضاف مباشرة عبر نموذج <strong>PaaS</strong> على منصة <strong>Vercel</strong> ومربوط بمستودع <strong>GitHub</strong>؛ أي تعديل في الكود ينعكس هنا تلقائياً.
+            </p>
+            <button class="btn btn-glass-primary" onclick="runCloudCheck()">فحص حالة الخادم السحابي</button>
+            <div id="terminalOutput" class="terminal-box"></div>
+        </div>
+    </section>
+
+    <footer>
+        <p>عرض عملي لمادة الحوسبة السحابية | مستضاف عبر Vercel & GitHub © 2026</p>
+    </footer>
+
+    <script>
+        function runCloudCheck() {
+            const box = document.getElementById('terminalOutput');
+            box.style.display = 'block';
+            const latency = Math.floor(Math.random() * 20) + 11;
+            const now = new Date().toLocaleTimeString('en-US', { hour12: false });
+            box.innerHTML = `> [STATUS] 200 OK - Cloud Edge Active<br>> [PROVIDER] Vercel Global CDN (HTTPS/TLS 1.3)<br>> [LATENCY] ${latency}ms | [TIMESTAMP] ${now}`;
+        }
+    </script>
+
+</body>
+</html>
